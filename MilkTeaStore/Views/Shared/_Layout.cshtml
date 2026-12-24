@@ -1,0 +1,84 @@
+﻿@using System.Collections.Generic
+@using System.Linq
+@using MilkTeaStore.Models
+@{
+    var cartSession = Session["Cart"] as List<CartItem>;
+    var cartCount = cartSession != null ? cartSession.Sum(i => i.Quantity) : 0;
+    var displayName = Session["FullName"] as string;
+    if (string.IsNullOrEmpty(displayName) && Request.IsAuthenticated)
+    {
+        displayName = User.Identity.Name;
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - MilkTeaStore</title>
+    @Styles.Render("~/Content/css")
+    <link href="@Url.Content("~/Content/Site.css?v=20261224")" rel="stylesheet" />
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-sm mts-navbar">
+        <div class="container">
+            @Html.ActionLink("MilkTeaStore", "Index", "Products", null, new { @class = "navbar-brand mts-brand" })
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-label="Mở menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-between">
+                @if (Request.IsAuthenticated)
+                {
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            @Html.ActionLink("Sản phẩm", "Index", "Products", null, new { @class = "nav-link mts-nav-link" })
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <a href="@Url.Action("Index", "Cart")" class="mts-cart-pill">
+                            Xem giỏ hàng (@cartCount)
+                        </a>
+                        <span class="mts-muted small fw-medium">@displayName</span>
+                        @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "d-inline m-0" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-link p-0 text-decoration-none fw-semibold" style="color: var(--mts-primary);">Đăng xuất</button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 flex-grow-1">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="mts-footer">
+        <div class="container d-flex justify-content-between flex-wrap gap-2">
+            <span>&copy; @DateTime.Now.Year - MilkTeaStore</span>
+            <span>Đồ án Lập trình Web &bull; ASP.NET MVC 5 &amp; Entity Framework 6</span>
+        </div>
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

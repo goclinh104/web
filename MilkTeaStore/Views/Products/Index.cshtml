@@ -1,0 +1,52 @@
+@model IEnumerable<MilkTeaStore.Models.Product>
+@{
+    ViewBag.Title = "Danh sách sản phẩm";
+    int cartCount = ViewBag.CartCount != null ? (int)ViewBag.CartCount : 0;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Danh sách sản phẩm</h1>
+        <p class="mts-muted mb-0">Chọn ly trà sữa yêu thích của bạn</p>
+    </div>
+    <a href="@Url.Action("Index", "Cart")" class="btn btn-mts-primary">
+        Xem giỏ hàng (@cartCount)
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="mts-card p-5 text-center">
+        <p class="mts-muted mb-0">Hiện chưa có sản phẩm nào.</p>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="mts-card p-3 h-100 d-flex flex-column">
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <div class="mts-product-img-wrap mb-3" style="width:100%;height:180px;overflow:hidden;border-radius:8px;background-color:#EFE6DA;">
+                            <img src="@Url.Content(item.ImageUrl)" alt="@item.Name" class="img-fluid w-100 h-100 mts-product-img" style="width:100%;height:100%;object-fit:cover;display:block;" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mts-product-thumb mb-3">
+                            <span>Trà sữa</span>
+                        </div>
+                    }
+                    <h2 class="h6 fw-semibold mb-2">@item.Name</h2>
+                    <div class="fs-5 mts-price mb-3">@string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:N0} đ", item.Price)</div>
+                    <div class="mt-auto">
+                        @Html.ActionLink("Xem chi tiết", "Details", "Products", new { id = item.ProductId }, new { @class = "btn btn-mts-secondary btn-sm" })
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+

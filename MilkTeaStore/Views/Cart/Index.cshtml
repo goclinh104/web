@@ -1,0 +1,68 @@
+@model MilkTeaStore.ViewModels.CartViewModel
+@{
+    ViewBag.Title = "Giỏ hàng";
+}
+
+<h1 class="h3 fw-bold mb-4">Giỏ hàng của bạn</h1>
+
+@if (Model.Items == null || !Model.Items.Any())
+{
+    <div class="mts-card p-5 text-center">
+        <p class="fs-5 mb-2">Giỏ hàng đang trống.</p>
+        <p class="mts-muted mb-4">Hãy chọn thêm vài ly trà sữa yêu thích nhé!</p>
+        <a href="@Url.Action("Index", "Products")" class="btn btn-mts-primary">Xem danh sách sản phẩm</a>
+    </div>
+}
+else
+{
+    <div class="mts-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table mts-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Tên sản phẩm</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-center">Số lượng</th>
+                        <th class="text-end">Thành tiền</th>
+                        <th class="text-center" style="width: 120px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-medium">@item.ProductName</td>
+                            <td class="text-end">@string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:N0} đ", item.UnitPrice)</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end fw-semibold">@string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:N0} đ", item.LineTotal)</td>
+                            <td class="text-center">
+                                @using (Html.BeginForm("Remove", "Cart", FormMethod.Post, new { @class = "d-inline" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <button type="submit" class="btn btn-mts-danger">Xóa</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mts-summary-bar d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <a href="@Url.Action("Index", "Products")" class="btn btn-mts-secondary">&larr; Tiếp tục chọn món</a>
+            <div class="d-flex align-items-center flex-wrap gap-4">
+                <div>
+                    <span class="mts-muted me-2">Tổng tiền giỏ hàng:</span>
+                    <span class="fs-4 mts-price">@string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:N0} đ", Model.TotalAmount)</span>
+                </div>
+                @using (Html.BeginForm("Checkout", "Order", FormMethod.Post, new { @class = "d-inline m-0" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-mts-primary">Thanh toán</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
